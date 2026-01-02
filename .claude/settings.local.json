@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync:*)",
+      "Bash(uv run python -c \"\nimport os\nimport httpx\nfrom dotenv import load_dotenv\nload_dotenv\\(\\)\ntoken = os.environ.get\\(''PB_TOKEN''\\)\nresp = httpx.get\\(\n    ''https://api.pushbullet.com/v2/users/me'',\n    headers={''Access-Token'': token},\n\\)\nprint\\(f''Status: {resp.status_code}''\\)\nprint\\(f''Response: {resp.json\\(\\)}''\\)\n\")",
+      "Bash(uv run python:*)",
+      "Bash(timeout 10 uv run:*)",
+      "Bash(chmod:*)",
+      "Bash(uv run:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}
