@@ -394,17 +394,25 @@ async def watch_sms() -> None:
     print("(Send an SMS to your phone to test)")
     print()
 
-    # Connect WebSocket
+    # Connect WebSocket with auto-reconnect
     uri = f"wss://stream.pushbullet.com/websocket/{ACCESS_TOKEN}"
-    async with websockets.connect(uri, ping_interval=20, ping_timeout=60) as ws:
-        async for message in ws:
-            try:
-                data = json.loads(message)
-                await handle_message(data)
-            except json.JSONDecodeError:
-                print(f"Invalid JSON: {message}")
-            except Exception as e:
-                print(f"Error: {e}")
+    while True:
+        try:
+            async with websockets.connect(uri, ping_interval=20, ping_timeout=60) as ws:
+                async for message in ws:
+                    try:
+                        data = json.loads(message)
+                        await handle_message(data)
+                    except json.JSONDecodeError:
+                        print(f"Invalid JSON: {message}")
+                    except Exception as e:
+                        print(f"Error: {e}")
+        except websockets.exceptions.ConnectionClosed as e:
+            print(f"\nConnection lost: {e}. Reconnecting in 5s...")
+            await asyncio.sleep(5)
+        except Exception as e:
+            print(f"\nWebSocket error: {e}. Reconnecting in 5s...")
+            await asyncio.sleep(5)
 
 
 async def send_sms_direct(phone_number: str, message: str) -> None:

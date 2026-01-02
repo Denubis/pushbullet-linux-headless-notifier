@@ -232,25 +232,33 @@ async def watch_links() -> None:
     print("(Share a link from your phone to test)")
     print()
 
-    # Connect WebSocket
+    # Connect WebSocket with auto-reconnect
     uri = f"wss://stream.pushbullet.com/websocket/{ACCESS_TOKEN}"
-    async with websockets.connect(uri, ping_interval=20, ping_timeout=60) as ws:
-        async for message in ws:
-            try:
-                data = json.loads(message)
-                msg_type = data.get("type")
+    while True:
+        try:
+            async with websockets.connect(uri, ping_interval=20, ping_timeout=60) as ws:
+                async for message in ws:
+                    try:
+                        data = json.loads(message)
+                        msg_type = data.get("type")
 
-                if msg_type == "tickle":
-                    await handle_tickle(data.get("subtype", ""))
-                elif msg_type == "nop":
-                    pass  # Heartbeat
-                else:
-                    print(f"[{msg_type}] {data}")
+                        if msg_type == "tickle":
+                            await handle_tickle(data.get("subtype", ""))
+                        elif msg_type == "nop":
+                            pass  # Heartbeat
+                        else:
+                            print(f"[{msg_type}] {data}")
 
-            except json.JSONDecodeError:
-                print(f"Invalid JSON: {message}")
-            except Exception as e:
-                print(f"Error: {e}")
+                    except json.JSONDecodeError:
+                        print(f"Invalid JSON: {message}")
+                    except Exception as e:
+                        print(f"Error: {e}")
+        except websockets.exceptions.ConnectionClosed as e:
+            print(f"\nConnection lost: {e}. Reconnecting in 5s...")
+            await asyncio.sleep(5)
+        except Exception as e:
+            print(f"\nWebSocket error: {e}. Reconnecting in 5s...")
+            await asyncio.sleep(5)
 
 
 async def send_link_command(url: str, title: str | None, body: str | None) -> None:
