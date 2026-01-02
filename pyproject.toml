@@ -1,0 +1,31 @@
+[project]
+name = "pushbullet"
+version = "0.1.0"
+description = "Native Pushbullet client for Linux with E2E encryption"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "websockets>=14.0",
+    "httpx>=0.28.0",
+    "cryptography>=44.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8.0",
+    "pytest>=8.0.0",
+    "pre-commit>=4.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
+
+# Optional: PyGObject for advanced notification features (actions, callbacks)
+# Requires system packages: sudo apt install libgirepository-2.0-dev
+# Then: uv add PyGObject
